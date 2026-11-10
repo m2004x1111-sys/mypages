@@ -23,4 +23,18 @@ export const musicTracks: LocalMusicTrack[] = [
     lrc: '',
   },
   { name: '私、私たち', artist: 'mmj', url: '/music/w1.MP3', cover: '/music/index/3.png', lrc: '' },
+  {
+    name: 'インドア系ドラクツメイカ',
+    artist: 'yunomi',
+    url: '/music/w2.mp3',
+    cover: '/music/index/4.png',
+    lrc: ' ',
+  },
+  {
+    name: '星を探し',
+    artist: '25時、ナイトコードで。',
+    url: '/music/knd1.MP3',
+    cover: '/music/index/5.png',
+    lrc: '',
+  },
 ];

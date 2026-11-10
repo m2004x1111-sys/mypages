@@ -9,7 +9,7 @@ import { defaultLocale } from '@/i18n';
 interface Props {
   title: string;
   description: string;
-  english: string;
+  english?: string;
   locale?: string;
 }
 const { title, description, english, locale = defaultLocale } = Astro.props;
@@ -21,7 +21,7 @@ const { title, description, english, locale = defaultLocale } = Astro.props;
     <HomeSider slot="sider" />
     <section class="collection-page" aria-label={title} data-pagefind-body>
       <header class="collection-heading">
-        <p class="collection-eyebrow">{english}</p>
+        {english && <p class="collection-eyebrow">{english}</p>}
         <h2>{title}</h2>
         <p>{description}</p>
       </header>
@@ -35,6 +35,7 @@ const { title, description, english, locale = defaultLocale } = Astro.props;
   .collection-heading { margin-bottom: 28px; }
   .collection-eyebrow { color: hsl(var(--primary)); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
   .collection-heading h2 { margin: 8px 0 10px; font-size: 25px; font-weight: 650; letter-spacing: .08em; }
+  .collection-heading h2:first-child { margin-top: 0; }
   .collection-heading > p:last-child { color: hsl(var(--muted-foreground)); font-size: 14px; line-height: 1.9; }
   @media (max-width: 600px) { .collection-page { padding: 26px 20px 36px; border-radius: 0; } }
 </style>

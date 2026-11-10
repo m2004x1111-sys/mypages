@@ -17,7 +17,7 @@ const entries = (
 ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const posts = toPostCardDataList(entries, locale);
 ---
-<CollectionPage title="旅行日志" english="Somewhere, along the way" description="慢慢点亮地图ing~" locale={locale}>
+<CollectionPage title="旅行日志" description="慢慢点亮地图ing~" locale={locale}>
   <TravelExplorer>
     <section id="travel-photos" aria-labelledby="travel-photos-title">
       <h3 id="travel-photos-title" class="travel-section-title">东京0，1</h3>
