@@ -1,3 +1,4 @@
+import { createImagePreview, imageNavigationDelay } from '@lib/image-preview';
 import type { TravelLocation } from '@/types/travel-map';
 
 export function createPhotoDialog(root: HTMLElement) {
@@ -9,14 +10,16 @@ export function createPhotoDialog(root: HTMLElement) {
   const source = root.querySelector<HTMLAnchorElement>('[data-photo-source]');
   const previous = root.querySelector<HTMLButtonElement>('[data-photo-previous]');
   const next = root.querySelector<HTMLButtonElement>('[data-photo-next]');
-  if (!dialog || !image || !title || !note || !count || !source || !previous || !next) throw new Error('Missing photo viewer');
+  const loadState = root.querySelector<HTMLElement>('[data-photo-load-state]');
+  if (!dialog || !image || !title || !note || !count || !source || !previous || !next || !loadState)
+    throw new Error('Missing photo viewer');
+  const viewer = createImagePreview(image, loadState);
   let location: TravelLocation | undefined;
   let index = 0;
-  const render = () => {
+  const render = (delay = 0) => {
     const photo = location?.photos[index];
     if (!photo || !location) return;
-    image.src = photo.image;
-    image.alt = photo.title;
+    void viewer.show(photo.image, photo.title, { delay, thumbnail: delay ? undefined : photo.thumbnail });
     title.textContent = location.title === photo.title ? photo.title : `${location.title} · ${photo.title}`;
     note.textContent = photo.note ?? '';
     count.textContent = `${index + 1} / ${location.photos.length}`;
@@ -26,9 +29,9 @@ export function createPhotoDialog(root: HTMLElement) {
     previous.disabled = next.disabled = location.photos.length < 2;
   };
   const change = (step: number) => {
-    if (!location?.photos.length) return;
+    if (!dialog.open || !location?.photos.length) return;
     index = (index + step + location.photos.length) % location.photos.length;
-    render();
+    render(imageNavigationDelay);
   };
   const click = (event: MouseEvent) => {
     const target = event.target;
@@ -49,6 +52,7 @@ export function createPhotoDialog(root: HTMLElement) {
   };
   dialog.addEventListener('click', click);
   dialog.addEventListener('keydown', keydown);
+  dialog.addEventListener('close', viewer.cancel);
   return {
     open(selected: TravelLocation, photoIndex = 0) {
       location = selected;
@@ -57,9 +61,11 @@ export function createPhotoDialog(root: HTMLElement) {
       dialog.showModal();
     },
     destroy() {
+      viewer.destroy();
       dialog.close();
       dialog.removeEventListener('click', click);
       dialog.removeEventListener('keydown', keydown);
+      dialog.removeEventListener('close', viewer.cancel);
     },
   };
 }

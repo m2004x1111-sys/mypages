@@ -22,8 +22,8 @@ const fonts =
     // href → its registered FontFaces, so a refreshed stylesheet can replace them in place.
     const registered = new Map();
     const refreshed = new Set();
-    // A copy of each stylesheet lets repeat visits register the faces before the first paint; the font
-    // files themselves come from the HTTP cache. FontFaceSet entries also survive head swaps on navigation.
+    // Stored descriptions avoid a stylesheet round trip on repeat visits. FontFaceSet entries also
+    // survive head swaps, so navigating within the site keeps the already-loaded fonts.
     const storeKey = href => `koharu-rounded-font:${href}`;
     // v7.7.3 kept a list of warm stylesheets under this key; the stored copies replace it.
     try {
@@ -56,6 +56,16 @@ const fonts =
     const idle = () => new Promise(resolve => window.requestIdleCallback
       ? requestIdleCallback(resolve, { timeout: 200 })
       : requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    async function afterPageReady() {
+      // The font shards are larger than the initial JS. Give the cover and navigation
+      // the connection first, including when only the font descriptions are cached.
+      if (document.readyState !== 'complete') {
+        await new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+      }
+      await afterFirstContent();
+      await idle();
+    }
 
     async function afterFirstContent() {
       if (performance.getEntriesByName('first-contentful-paint').length) return;
@@ -143,6 +153,7 @@ const fonts =
 
     async function load() {
       const links = [...document.querySelectorAll('meta[data-rounded-font]')];
+      await afterPageReady();
       if (!window.FontFace || !window.CSSStyleSheet || !CSSStyleSheet.prototype.replaceSync || !document.fonts) {
         fallback(links);
         return;
@@ -164,8 +175,6 @@ const fonts =
         }
       }
       try {
-        // Font descriptions should not compete with the cover and page styles before the first content frame.
-        await afterFirstContent();
         const texts = await Promise.all(hrefs.map(readText));
         const groups = hrefs.map((href, index) => parseFaces(href, texts[index]));
         // Register both weights together after the first frame, avoiding two document-wide stylesheet updates.

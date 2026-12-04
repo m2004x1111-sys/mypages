@@ -40,10 +40,15 @@ for (const allowed of [true, false]) {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
+    const panelRequests = [];
+    page.on('request', (request) => {
+      if (/\/BgmPanel(?:\.[^/]+\.js|\.tsx)(?:\?|$)/.test(request.url())) panelRequests.push(request.url());
+    });
     // Observe a native result before any evaluate/locator calls can activate the test page.
     const entryResult = page.waitForEvent('console', { predicate: (message) => message.text().startsWith('bgm-test:') });
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
     assert.equal((await entryResult).text(), allowed ? 'bgm-test:playing' : 'bgm-test:NotAllowedError');
+    assert.equal(panelRequests.length, 0, 'entry playback does not download the closed visual panel');
     if (!allowed) {
       await page.waitForFunction(() => window.__bgmDenied.includes('NotAllowedError'));
       assert.ok(await page.evaluate(() => window.__bgmAudios.every((audio) => audio.paused)));
@@ -59,6 +64,8 @@ for (const allowed of [true, false]) {
 
     await page.locator('#site-header [data-bgm-toggle]').click();
     const panel = page.locator('.bgm-panel');
+    await panel.locator('.bgm-panel-ready').waitFor();
+    assert.ok(panelRequests.length > 0, 'the visual panel loads when requested');
     assert.equal(await panel.locator('.bgm-playback-error').count(), 0, 'autoplay denial is not a broken-file error');
     await panel.getByRole('button', { name: '暂停', exact: true }).click();
     await page.waitForFunction(() => window.__bgmAudios.every((audio) => audio.paused));

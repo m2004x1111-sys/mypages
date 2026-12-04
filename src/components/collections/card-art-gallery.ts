@@ -1,3 +1,5 @@
+import { createImagePreview, imageNavigationDelay } from '@lib/image-preview';
+
 /** Interactions for the card collection only; illustration galleries keep their own lightbox. */
 export function initCardArtGallery() {
   const root = document.querySelector<HTMLElement>('[data-card-gallery]');
@@ -15,6 +17,7 @@ export function initCardArtGallery() {
   if (!dialog || !preview || !previewButton || !previewFlash || !title || !note || !hint || !source || !count || !status)
     return;
   root.dataset.ready = 'true';
+  const viewer = createImagePreview(preview, status);
 
   const figures = [...root.querySelectorAll<HTMLElement>('[data-card-item]')];
   const animations = new Set<Animation>();
@@ -24,12 +27,13 @@ export function initCardArtGallery() {
   let active: HTMLElement | undefined;
   let disposed = false;
 
-  const renderPreview = () => {
-    if (!active) return;
+  const renderPreview = (delay = 0, prepared?: HTMLImageElement) => {
+    if (!active) return Promise.resolve(false);
     const back = active.dataset.face === 'back';
     const paired = !!active.dataset.backPreview;
-    preview.src = (back ? active.dataset.backPreview : active.dataset.frontPreview) ?? '';
-    preview.alt = `${active.dataset.title ?? ''}${paired ? (back ? ' · 花后' : ' · 花前') : ''}`;
+    const previewSrc = (back ? active.dataset.backPreview : active.dataset.frontPreview) ?? '';
+    const previewAlt = `${active.dataset.title ?? ''}${paired ? (back ? ' · 花后' : ' · 花前') : ''}`;
+    const thumbnail = active.querySelector<HTMLImageElement>(back ? '[data-card-back]' : '[data-card-front]');
     title.textContent = active.dataset.title ?? '';
     note.textContent = active.dataset.note ?? '';
     hint.textContent = paired ? `当前为 ${back ? '花后' : '花前'}   ` : '';
@@ -40,6 +44,11 @@ export function initCardArtGallery() {
     source.href = (back ? active.dataset.backSource : active.dataset.frontSource) ?? '';
     source.textContent = active.dataset.sourceLabel || '查看原图 ↗';
     count.textContent = `${visible.indexOf(active) + 1} / ${visible.length}`;
+    return viewer.show(previewSrc, previewAlt, {
+      delay,
+      prepared,
+      thumbnail: delay ? undefined : thumbnail?.currentSrc || thumbnail?.src,
+    });
   };
 
   const animateOpacity = (element: HTMLElement, from: number, to: number, duration: number) => {
@@ -59,6 +68,7 @@ export function initCardArtGallery() {
     button.setAttribute('aria-busy', 'true');
     status.textContent = '';
     const ownAnimations: Animation[] = [];
+    let preparedPreview: HTMLImageElement | undefined;
     const cancelAnimations = () => {
       for (const animation of ownAnimations) {
         animation.cancel();
@@ -80,6 +90,7 @@ export function initCardArtGallery() {
         const next = new Image();
         next.src = (back ? figure.dataset.backPreview : figure.dataset.frontPreview) ?? '';
         await next.decode();
+        preparedPreview = next;
       }
       if (disposed || !figure.isConnected) return;
       const flashes = [flash, ...(dialog.open && active === figure ? [previewFlash] : [])];
@@ -97,8 +108,7 @@ export function initCardArtGallery() {
       const faceLabel = figure.querySelector('[data-card-face-label]');
       if (faceLabel) faceLabel.textContent = `${back ? '02' : '01'} / 02`;
       if (dialog.open && active === figure) {
-        renderPreview();
-        await preview.decode();
+        await renderPreview(0, preparedPreview);
       }
       if (!disposed) {
         status.textContent = `${figure.dataset.title}：花${back ? '前' : '后'}`;
@@ -122,15 +132,15 @@ export function initCardArtGallery() {
   const openPreview = (figure: HTMLElement) => {
     if (busy.has(figure)) return;
     active = figure;
-    renderPreview();
     dialog.showModal();
+    void renderPreview();
   };
   const change = (step: number) => {
     if (!active || busy.has(active)) return;
     const next = visible[(visible.indexOf(active) + step + visible.length) % visible.length];
     if (next) {
       active = next;
-      renderPreview();
+      void renderPreview(imageNavigationDelay);
     }
   };
   const onClick = (event: MouseEvent) => {
@@ -168,9 +178,11 @@ export function initCardArtGallery() {
   const onClose = () => {
     // The dialog reuses one image surface; a closed card must not flash over the next preview.
     for (const animation of previewFlash.getAnimations()) animation.cancel();
+    viewer.cancel();
   };
   const cleanup = () => {
     disposed = true;
+    viewer.destroy();
     for (const animation of animations) animation.cancel();
     animations.clear();
     dialog.close();

@@ -421,6 +421,8 @@ pnpm koharu restore --latest
 - 首页入口和作品封面：使用 `src/components/common/ResponsiveImage.astro` 生成 AVIF / WebP。
 - 相册和卡面：在 `src/lib/photo-assets.ts` 设置缩略图尺寸与质量，手机按显示尺寸选择较小图片，
   点击放大时加载预览图。
+- 图片预览：相册、旅行地图与卡面连续点击上一张／下一张时，会等待约 120ms 后只加载最后一张；
+  在新图片解码完成前保留当前画面，预览区域高度固定，避免重复请求和画面跳动。
 - 卡面第二张：点击翻面时才请求图片，解码完成后再播放闪白切换效果。
 - 已有构建缓存会复用未修改的图片，后续添加图片后重新构建即可。
 
@@ -445,6 +447,19 @@ pnpm test:images:browser
 
 测试默认访问 `http://127.0.0.1:4321`。可通过 `BASE_URL` 指定预览地址，
 通过 `BROWSER_CHANNEL=chrome` 使用本机 Chrome。截图和结果保存在 `.acceptance/images/`。
+
+### 首页首次打开速度
+
+圆体字体在 `src/components/common/RoundedFonts.astro` 中加载。页面先显示系统字体，
+等初始页面加载结束后再下载圆体，避免字体分片占用导航和主图的下载带宽。
+站内跳转会继续复用已加载的字体。
+
+全站音乐播放逻辑在 `src/components/bgm/GlobalBGMPlayer.tsx`，保留进入页面尝试播放的行为。
+音乐面板的界面在 `src/components/bgm/BgmPanel.tsx`，点击音乐按钮后才加载。
+歌曲仍在 `src/data/music.ts` 中维护。
+
+测试访客打开网页的速度时，先运行 `pnpm build`，再运行 `pnpm preview`，
+打开终端显示的本地地址。线上站点需要推送修改并完成重新部署后才会生效。
 
 ## 获取帮助
 

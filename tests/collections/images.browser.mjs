@@ -90,6 +90,30 @@ try {
         await thumbnail.click();
         await expect(page.locator('.image-lightbox')).toBeVisible();
         await loaded(page.locator('[data-lightbox-image]'));
+        if (path === '/travel') {
+          const photoButtons = page.locator('[data-photo]');
+          const start = 0;
+          const previewCandidates = new Set(
+            await photoButtons.evaluateAll(
+              (buttons, first) =>
+                buttons.slice(first + 1, first + 4).map((button) => new URL(button.dataset.image, location.href).href),
+              start,
+            ),
+          );
+          const previewRequests = new Set();
+          page.on('request', (request) => {
+            if (previewCandidates.has(request.url())) previewRequests.add(request.url());
+          });
+          const advance = page.locator('[data-next]');
+          await advance.click();
+          await advance.click();
+          await advance.click();
+          const expected = await photoButtons
+            .nth(start + 3)
+            .evaluate((button) => new URL(button.dataset.image, location.href).href);
+          await expect.poll(() => page.locator('[data-lightbox-image]').evaluate((image) => image.currentSrc)).toBe(expected);
+          assert.deepEqual([...previewRequests], [expected], 'rapid navigation should only request the final preview');
+        }
         await page.locator('[data-close]').click();
       }
 

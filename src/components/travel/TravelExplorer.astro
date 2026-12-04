@@ -56,7 +56,7 @@ const mapData = JSON.stringify({ locations, tiles: travelMapTiles }).replaceAll(
       <p class="map-example-note"><Icon name="ri:information-line" />照片按东京旅行归档；地图使用城市级参考位置，具体拍摄点待补充。</p>
       <dialog class="map-photo-dialog" aria-labelledby="map-photo-title" data-map-dialog>
         <div class="map-photo-top"><span data-photo-counter></span><button type="button" data-photo-close aria-label="关闭旅行照片">✕</button></div>
-        <div class="map-photo-stage"><button type="button" data-photo-previous aria-label="上一张旅行照片">‹</button><img data-photo-image alt="" width="1200" height="800" /><button type="button" data-photo-next aria-label="下一张旅行照片">›</button></div>
+        <div class="map-photo-stage"><p class="map-photo-load-state" data-photo-load-state role="status"></p><button type="button" data-photo-previous aria-label="上一张旅行照片">‹</button><img data-photo-image alt="" width="1200" height="800" /><button type="button" data-photo-next aria-label="下一张旅行照片">›</button></div>
         <div class="map-photo-caption"><div><h3 id="map-photo-title"></h3><p data-photo-note></p></div><a data-photo-source target="_blank" rel="noopener noreferrer">素材来源 ↗</a></div>
       </dialog>
     </div>

@@ -32,6 +32,22 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  height: 70svh;
+}
+.map-photo-load-state {
+  position: absolute;
+  bottom: 12px;
+  z-index: 2;
+  max-width: 90%;
+  padding: 6px 12px;
+  border-radius: 12px;
+  color: white;
+  background: #171522d9;
+  font-size: 12px;
+  pointer-events: none;
+}
+.map-photo-load-state:empty {
+  display: none;
 }
 .map-photo-stage img {
   max-width: 100%;
