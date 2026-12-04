@@ -67,7 +67,13 @@ export function initCardArtGallery() {
     };
     try {
       // Decode the next image before flashing, so a slow connection cannot leave a blank card.
+      // "auto" is lazy-only; retain the media-query fallbacks when eagerly decoding a hidden face.
+      target.sizes = target.sizes.replace(/^auto,\s*/, '');
       target.loading = 'eager';
+      if (target.dataset.src) {
+        if (target.dataset.srcset) target.srcset = target.dataset.srcset;
+        target.src = target.dataset.src;
+      }
       await target.decode();
       const previewing = dialog.open && active === figure;
       if (previewing) {

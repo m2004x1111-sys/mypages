@@ -412,6 +412,40 @@ pnpm koharu restore --latest
 - 建议在更新前使用 `git stash` 或创建分支保存本地修改
 - 重大版本更新请查看 [Release Notes](https://github.com/cosZone/astro-koharu/releases) 了解破坏性变更
 
+## 图片加载与缓存
+
+首页分类入口、喜欢的作品、旅行相册和卡面会在构建时生成压缩图片。继续把图片放在
+`public/img/` 下，并在原来的数据文件中填写 `/img/...` 路径即可，运行 `pnpm build`
+时会自动处理。原图链接仍用于“查看原图”，不用手动填写 `dist/_astro/` 下的生成文件名。
+
+- 首页入口和作品封面：使用 `src/components/common/ResponsiveImage.astro` 生成 AVIF / WebP。
+- 相册和卡面：在 `src/lib/photo-assets.ts` 设置缩略图尺寸与质量，手机按显示尺寸选择较小图片，
+  点击放大时加载预览图。
+- 卡面第二张：点击翻面时才请求图片，解码完成后再播放闪白切换效果。
+- 已有构建缓存会复用未修改的图片，后续添加图片后重新构建即可。
+
+仓库里的 `vercel.json` 和两份 Nginx 配置已区分缓存时间：
+
+| 路径 | 浏览器缓存 |
+| --- | --- |
+| `/_astro/`（文件名包含内容版本） | 一年，图片变化后会生成新地址 |
+| `/img/`（原图，可能同名替换） | 一小时，过期后重新验证 |
+
+这些缓存配置仅在对应的部署方式中生效。使用 ESA 等其他平台时，图片压缩仍会随
+`dist/` 一起部署；平台端的缓存时间需要在实际站点配置中核对。不要给 HTML 页面统一套用一年缓存。
+
+验证本地生产效果：
+
+```bash
+pnpm build
+pnpm preview
+# 在另一个终端运行图片与卡面交互测试，需要已安装 Playwright Chromium。
+pnpm test:images:browser
+```
+
+测试默认访问 `http://127.0.0.1:4321`。可通过 `BASE_URL` 指定预览地址，
+通过 `BROWSER_CHANNEL=chrome` 使用本机 Chrome。截图和结果保存在 `.acceptance/images/`。
+
 ## 获取帮助
 
 - 📖 [详细使用指南](./src/content/blog/tools/astro-koharu-guide.md)

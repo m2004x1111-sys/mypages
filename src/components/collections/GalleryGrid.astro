@@ -1,5 +1,5 @@
 ---
-import { getPhotoAssets } from '@lib/photo-assets';
+import { getPhotoAssets, photoThumbnailSizes } from '@lib/photo-assets';
 import { type GalleryImage, galleryImages } from '@/data/collections';
 
 interface Props {
@@ -24,7 +24,7 @@ const photos = await Promise.all(images.map(async (item) => ({ ...item, ...(awai
     {photos.map((item, index) => (
       <figure data-category={item.category}>
         <button type="button" class="image-tile" data-photo={index} data-image={item.preview} data-title={item.title} data-note={item.note} data-source={item.source} data-source-label={item.sourceLabel} aria-label={`放大查看：${item.title}`}>
-          <img src={item.thumbnail} alt={item.title} width={item.width} height={item.height} loading="lazy" decoding="async" />
+          <img src={item.thumbnail} srcset={item.thumbnailSrcSet} sizes={item.thumbnailSrcSet ? photoThumbnailSizes : undefined} alt={item.title} width={item.width} height={item.height} loading="lazy" decoding="async" />
           <span class="image-overlay"><span>放大查看</span><span aria-hidden="true">↗</span></span>
         </button>
         <figcaption><span>{item.title}</span><small>{item.category}{item.example ? ' / 示例' : ''}</small></figcaption>

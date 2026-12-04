@@ -1,5 +1,5 @@
 ---
-import { getPhotoAssets } from '@lib/photo-assets';
+import { getPhotoAssets, photoThumbnailSizes } from '@lib/photo-assets';
 import { Icon } from 'astro-icon/components';
 import type { CardArtImage } from '@/data/card-art';
 import './card-art-gallery.css';
@@ -50,8 +50,8 @@ const photos = await Promise.all(
             aria-label={photo.back ? `${photo.title}：切换到第二张卡面` : `放大查看：${photo.title}`}
             aria-pressed={photo.back ? 'false' : undefined}
           >
-            <img data-card-front src={photo.front.thumbnail} alt={photo.title} width={photo.front.width} height={photo.front.height} loading="lazy" decoding="async" />
-            {photo.back && <img data-card-back src={photo.back.thumbnail} alt={`${photo.title} · 第二张`} width={photo.back.width} height={photo.back.height} loading="lazy" decoding="async" aria-hidden="true" />}
+            <img data-card-front src={photo.front.thumbnail} srcset={photo.front.thumbnailSrcSet} sizes={photo.front.thumbnailSrcSet ? photoThumbnailSizes : undefined} alt={photo.title} width={photo.front.width} height={photo.front.height} loading="lazy" decoding="async" />
+            {photo.back && <img data-card-back data-src={photo.back.thumbnail} data-srcset={photo.back.thumbnailSrcSet} sizes={photo.back.thumbnailSrcSet ? photoThumbnailSizes : undefined} alt={`${photo.title} · 第二张`} width={photo.back.width} height={photo.back.height} loading="lazy" decoding="async" aria-hidden="true" />}
             <span class="card-white-flash" data-card-flash aria-hidden="true"></span>
             {photo.back && <span class="card-face-badge" aria-hidden="true"><Icon name="ri:sparkling-line" /><span data-card-face-label>01 / 02</span></span>}
           </button>

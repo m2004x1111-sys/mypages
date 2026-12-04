@@ -1,4 +1,5 @@
 ---
+import ResponsiveImage from '@components/common/ResponsiveImage.astro';
 import { Icon } from 'astro-icon/components';
 import { favoriteExamples } from '@/data/collections';
 
@@ -10,7 +11,7 @@ const works = favoriteExamples.map((work) => ({ ...work, url: work.url?.trim() ?
     {works.map((work, index) => (
       <article class="favorite-card" style={`--shelf-accent: ${work.color}`}>
         <div class="work-art">
-          <img src={work.image} alt="" width="800" height="500" loading="lazy" decoding="async" />
+          <ResponsiveImage src={work.image} maxWidth={960} sizes="auto, (max-width: 760px) 37vw, (max-width: 992px) 30vw, 300px" alt="" width="800" height="500" loading="lazy" decoding="async" />
           <div class="work-art-shade"></div>
           <span class="work-number">0{index + 1} / {work.category}</span>
           <div class="work-cover-title"><Icon name={work.icon} /><span>{work.category}</span><small>{work.subtitle}</small></div>
@@ -34,7 +35,7 @@ const works = favoriteExamples.map((work) => ({ ...work, url: work.url?.trim() ?
   .favorite-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .favorite-card { border: 1px solid hsl(var(--border)); border-radius: 15px; overflow: hidden; background: hsl(var(--card)); }
   .work-art { position: relative; aspect-ratio: 3 / 4; background: var(--shelf-accent); overflow: hidden; color: white; }
-  .work-art > img { height: 100%; width: 100%; object-fit: cover; }
+  .work-art :global(img) { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; }
   .work-art-shade { position: absolute; inset: 0; background: linear-gradient(165deg, #26203610, #20192fbb); }
   .work-number { position: absolute; top: 15px; left: 15px; font-size: 10px; letter-spacing: .1em; }
   .work-cover-title { position: absolute; inset: auto 20px 40px; display: flex; flex-direction: column; gap: 12px; }
